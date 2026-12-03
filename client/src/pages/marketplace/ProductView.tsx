@@ -19,6 +19,9 @@ export const ProductView: FC<Props> = (props: Props) => {
     init();
   }, []);
 
+  // Sanitize URLs to prevent XSS
+  const sanitizedPhotoUrl = encodeURI(props.product.photoUrl);
+
   return (
     <div
       className={`col-lg-4 col-md-6 portfolio-item filter-${props.product.category}`}
@@ -27,7 +30,7 @@ export const ProductView: FC<Props> = (props: Props) => {
     >
       <div className="portfolio-wrap">
         <img
-          src={props.product.photoUrl}
+          src={sanitizedPhotoUrl}
           className="img-fluid"
           alt={`Image of ${props.product.name}`}
           onLoad={() => {
@@ -35,7 +38,7 @@ export const ProductView: FC<Props> = (props: Props) => {
             viewProduct(props.product.name);
           }}
           onClick={() => {
-            console.log('Product clicked:', props.product.name);
+            console.log('Product clicked:', JSON.stringify(props.product.name));
             viewProductGrpc(props.product.name);
           }}
           style={{ cursor: 'pointer' }}
@@ -47,7 +50,7 @@ export const ProductView: FC<Props> = (props: Props) => {
         </div>
         <div className="portfolio-links">
           <a
-            href={props.product.photoUrl}
+            href={sanitizedPhotoUrl}
             data-gall="portfolioGallery"
             className="venobox"
             title={props.product.name}
