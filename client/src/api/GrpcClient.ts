@@ -60,9 +60,33 @@ export async function getTestimonialsCountGrpc(
   return client.testimonials.testimonialsCount({ query });
 }
 
+// Allowlist of valid file paths for CWE-73 remediation
+const ALLOWED_FILES = [
+  'config/products/crystals/amber.jpg',
+  'config/products/crystals/amethyst.jpg',
+  'config/products/crystals/axinite.jpg',
+  'config/products/crystals/bismuth.jpg',
+  'config/products/crystals/emerald.jpg',
+  'config/products/crystals/labradorite.jpg',
+  'config/products/crystals/opal.jpg',
+  'config/products/crystals/pietersite.jpg',
+  'config/products/crystals/pyrite.jpg',
+  'config/products/crystals/ruby.jpg',
+  'config/products/crystals/sapphire.jpg',
+  'config/products/crystals/shattuckite.jpg'
+];
+
 export async function readFileGrpc(path: string): Promise<ReadFileResponse> {
+  // Validate path against allowlist
+  const safeIndex = ALLOWED_FILES.indexOf(path);
+  if (safeIndex === -1) {
+    throw new Error('Operation not permitted');
+  }
+  // Retrieve the safe, hardcoded value from the allowlist
+  const safePath = ALLOWED_FILES.at(safeIndex);
+
   const client = GrpcClient.getInstance();
-  return client.file.readFile({ path });
+  return client.file.readFile({ path: safePath });
 }
 
 export async function getSpawnDataGrpc(

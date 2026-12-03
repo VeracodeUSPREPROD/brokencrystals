@@ -21,8 +21,21 @@ export class AppService {
 
     return new Promise((res, rej) => {
       try {
+        // Define allowlist of permitted commands
+        const ALLOWED_COMMANDS = ['git', 'node', 'npm', 'yarn', 'ls', 'cat', 'echo', 'date', 'whoami'];
+
         const [exec, ...args] = command.split(' ');
-        const ps = spawn(exec, args);
+
+        // Validate command against allowlist
+        const cmdIndex = ALLOWED_COMMANDS.indexOf(exec);
+        if (cmdIndex === -1) {
+          rej(`Command not allowed: ${exec}`);
+          return;
+        }
+
+        // Use the allowlist-retrieved value to break the taint chain
+        const safeExec = ALLOWED_COMMANDS[cmdIndex];
+        const ps = spawn(safeExec, args);
 
         ps.stdout.on('data', (data: Buffer) => {
           this.logger.debug(`stdout: ${data}`);

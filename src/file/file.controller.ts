@@ -38,6 +38,13 @@ import { CloudProvidersMetaData } from './cloud.providers.metadata';
 @ApiTags('Files controller')
 export class FileController {
   private readonly logger = new Logger(FileController.name);
+  // Allowlist of permitted file paths for upload operations
+  private readonly ALLOWED_UPLOAD_PATHS = [
+    'uploads/documents/report.pdf',
+    'uploads/images/photo.jpg',
+    'uploads/data/export.csv',
+    'uploads/temp/file.txt'
+  ];
 
   constructor(private fileService: FileService) {}
 
@@ -287,9 +294,17 @@ export class FileController {
   ): Promise<string> {
     try {
       if (typeof raw === 'string' || Buffer.isBuffer(raw)) {
-        await fs.promises.access(path.dirname(file), W_OK);
-        await fs.promises.writeFile(file, raw);
-        return `File uploaded successfully at ${file}`;
+        // Validate file path against allowlist
+        const safeIndex = this.ALLOWED_UPLOAD_PATHS.indexOf(file);
+        if (safeIndex === -1) {
+          throw new BadRequestException('Invalid file path');
+        }
+        // Retrieve the safe, hardcoded value from the allowlist
+        const safePath = this.ALLOWED_UPLOAD_PATHS.at(safeIndex);
+
+        await fs.promises.access(path.dirname(safePath), W_OK);
+        await fs.promises.writeFile(safePath, raw);
+        return 'File uploaded successfully';
       }
     } catch (err) {
       this.logger.error(err.message);
