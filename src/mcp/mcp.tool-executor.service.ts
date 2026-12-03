@@ -38,6 +38,16 @@ export class McpToolExecutorService extends McpProxySupport {
     'phone',
     'role'
   ] as const;
+  private static readonly ALLOWED_SPAWN_COMMANDS = [
+    'ls',
+    'cat',
+    'echo',
+    'pwd',
+    'date',
+    'whoami',
+    'uname',
+    'hostname'
+  ] as const;
 
   async executeTool(
     toolName: McpToolName,
@@ -268,8 +278,27 @@ export class McpToolExecutorService extends McpProxySupport {
         };
       }
 
+      // Validate command against allowlist
+      const commandIndex = McpToolExecutorService.ALLOWED_SPAWN_COMMANDS.indexOf(
+        exec as typeof McpToolExecutorService.ALLOWED_SPAWN_COMMANDS[number]
+      );
+      if (commandIndex === -1) {
+        return {
+          content: [
+            {
+              type: 'text',
+              text: `Error: Command '${exec}' is not allowed. Permitted commands: ${McpToolExecutorService.ALLOWED_SPAWN_COMMANDS.join(', ')}`
+            }
+          ],
+          isError: true
+        };
+      }
+
+      // Retrieve safe command from allowlist
+      const safeCommand = McpToolExecutorService.ALLOWED_SPAWN_COMMANDS[commandIndex];
+
       const text = await new Promise<string>((resolve, reject) => {
-        const process = spawn(exec, args);
+        const process = spawn(safeCommand, args);
         let stdout = '';
         let stderr = '';
 

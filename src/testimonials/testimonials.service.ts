@@ -25,7 +25,7 @@ export class TestimonialsService {
     title: string
   ): Promise<Testimonial> {
     this.logger.debug(
-      `Create a testimonial. Name: ${message}, title: ${title}, message: ${message}`
+      `Create a testimonial. Name: ${JSON.stringify(message)}, title: ${JSON.stringify(title)}, message: ${JSON.stringify(message)}`
     );
 
     const connection = this.em.getConnection();
@@ -54,14 +54,14 @@ export class TestimonialsService {
     return t;
   }
 
-  async count(query: string): Promise<number> {
+  async count(): Promise<number> {
     try {
-      this.logger.debug(`Saved new testimonial`);
+      this.logger.debug(`Counting testimonials`);
 
-      return (await this.em.getConnection().execute(query))[0].count as number;
+      return await this.testimonialsRepository.count();
     } catch (err) {
-      this.logger.warn(`Failed to execute query. Error: ${err.message}`);
-      return err.message;
+      this.logger.warn(`Failed to count testimonials. Error: ${JSON.stringify(err.message)}`);
+      throw err;
     }
   }
 }
